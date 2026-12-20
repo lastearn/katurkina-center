@@ -173,6 +173,8 @@
     if(one('.kc-head'))one('.kc-head').remove();
     const old=one('[data-record-type="967"]');
     if(old && one('.t967__desktoplist',old) && one('.t967__button .t-btnflex__text',old) && one('.t967__additional-descr div',old) && one('a[href^="tel"]',old))header(old);
+    const gift=one('#rec556001028 a');
+    if(gift)gift.setAttribute('aria-label','Подарочный сертификат');
     const original=one('#rec478050473');
     if(original && one('#rec2453617591'))hero(original);
     const footer=one('#t-footer');
@@ -187,6 +189,6 @@
     }),{rootMargin:'350px'});
     all('.t-img[data-original],.t-bgimg[data-original]').forEach(t=>observer.observe(t));
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0));
+  if(document.readyState!=='complete')document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
 })();

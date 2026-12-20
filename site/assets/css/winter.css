@@ -153,3 +153,10 @@ body.kc-ready #allrecords{padding-top:0!important}
 #allrecords .t-menuburger span{background-color:var(--sky)!important}
 #allrecords #rec556001028{z-index:980!important}
 @media(max-width:980px){.kc-brand img{transform:scale(1.09)}.kc-head:has(.kc-open) .kc-lights{pointer-events:none}}
+
+#allrecords #rec556001028.viget{top:105px!important;right:9px!important}
+#allrecords #rec556001028 .tn-elem[data-elem-id]{width:44px!important;height:44px!important;left:-47px!important}
+@media(max-width:980px){
+ #allrecords #rec556001028.viget{top:58px!important}
+ #allrecords #rec556001028 .tn-elem[data-elem-id]{width:31px!important;height:31px!important;left:-31px!important}
+}
