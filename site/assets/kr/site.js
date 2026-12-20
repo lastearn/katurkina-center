@@ -92,12 +92,30 @@
     if (!box) {
       box = document.createElement('div');
       box.className = 'kr-form-msg';
-      box.style.cssText = 'margin:10px 0;font:14px/1.4 Montserrat,Arial,sans-serif;color:#d9534f';
+      box.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:10px;background:#fdecea;font:600 14px/1.4 Montserrat,Arial,sans-serif;color:#c0392b';
       var submit = form.querySelector('.t-form__submit') || form.lastChild;
       submit.parentNode.insertBefore(box, submit);
     }
     box.textContent = text;
+    box.style.display = text ? 'block' : 'none';
+    if (text && box.scrollIntoView) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+
+  // При новом открытии окна снова показываем пустую форму, а не «Спасибо»
+  function resetForm(form) {
+    var inputs = form.querySelector('.t-form__inputsbox');
+    var ok = form.querySelector('.js-successbox');
+    if (inputs && inputs.style.display === 'none') {
+      inputs.style.display = '';
+      if (ok) ok.style.display = 'none';
+    }
+    showError(form, '');
+  }
+  window.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#popup:"], .kc-action, .t967__button, [href*="#popup"]');
+    if (!a) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.t-popup form.t-form'), resetForm);
+  }, true);
 
   function success(form) {
     var inputs = form.querySelector('.t-form__inputsbox');
@@ -135,12 +153,17 @@
     if (!data.name) return showError(form, 'Укажите, пожалуйста, имя');
     if (data.phone.replace(/\D/g, '').length < 10) return showError(form, 'Укажите, пожалуйста, номер телефона полностью');
     var btn = form.querySelector('.t-submit');
-    if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+    var label = btn && (btn.querySelector('.t-btnflex__text') || btn);
+    var btnText = label ? label.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.style.opacity = '.7'; label.textContent = 'Отправляем…'; }
     showError(form, '');
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
     fetch(API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
+      signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) {
       return r.json().catch(function () { return { ok: false }; }).then(function (j) {
         if (r.ok && j.ok) return success(form);
@@ -149,7 +172,8 @@
     }).catch(function () {
       showError(form, 'Не удалось отправить заявку. Позвоните нам: ' + PHONE);
     }).then(function () {
-      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+      clearTimeout(timer);
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; label.innerHTML = btnText; }
     });
   }
 
