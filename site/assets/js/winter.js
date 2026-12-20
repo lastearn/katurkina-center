@@ -93,7 +93,7 @@
     document.body.classList.add('kc-ready');
   }
   function hero(original){
-    const ids=['245361759','830346312','571739612','532974828','657004797','478191251'];
+    const ids=['2453617591','830346312','571739612','532974828','657004797','478191251'];
     const slides=ids.map(id=>{
       const r=one('#rec'+id);
       return {photo:one('[data-original]',r).dataset.original,copy:one('h2',r).innerHTML};
@@ -141,10 +141,11 @@
     document.body.classList.add('kc-home');
   }
   function init(){
+    if(one('.kc-head'))return;
     const old=one('#rec520754258');
-    if(old)header(old);
+    if(old && one('.t967__desktoplist',old))header(old);
     const original=one('#rec478050473');
-    if(original)hero(original);
+    if(original && one('#rec2453617591'))hero(original);
     const footer=one('#t-footer');
     if(footer)lights(footer);
     const observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting})=>{
