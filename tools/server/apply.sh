@@ -42,8 +42,35 @@ fi
 # nginx (не трогаем, если уже настроен HTTPS через certbot)
 if ! grep -q 'managed by Certbot' /etc/nginx/sites-available/katurkina-center 2>/dev/null; then
   if ! cmp -s "$R/nginx.conf" /etc/nginx/sites-available/katurkina-center; then
+    cp /etc/nginx/sites-available/katurkina-center /etc/nginx/katurkina-center.bak 2>/dev/null || true
     cp "$R/nginx.conf" /etc/nginx/sites-available/katurkina-center
-    nginx -t && systemctl reload nginx
+    if nginx -t; then systemctl reload nginx
+    else
+      logger -t katurkina-apply "ОШИБКА в nginx.conf, возвращаю прежний"
+      cp /etc/nginx/katurkina-center.bak /etc/nginx/sites-available/katurkina-center
+    fi
   fi
 fi
+# HTTPS для технического адреса (сертификат Let's Encrypt)
+. "$R/config.env"
+if [ "${LETSENCRYPT:-no}" = "yes" ] && [ -n "${API_HOST:-}" ]; then
+  if [ ! -f "/etc/letsencrypt/live/$API_HOST/fullchain.pem" ]; then
+    certbot certonly --webroot -w /var/www/katurkina-center/site -d "$API_HOST" \
+      --agree-tos --register-unsafely-without-email -n || true
+  fi
+  if [ -f "/etc/letsencrypt/live/$API_HOST/fullchain.pem" ]; then
+    sed "s/__HOST__/$API_HOST/g" "$R/nginx-ssl.tpl" > /etc/nginx/katurkina-ssl.conf.new
+    if ! cmp -s /etc/nginx/katurkina-ssl.conf.new /etc/nginx/katurkina-ssl.conf; then
+      mv /etc/nginx/katurkina-ssl.conf.new /etc/nginx/katurkina-ssl.conf
+      nginx -t && systemctl reload nginx
+    else
+      rm -f /etc/nginx/katurkina-ssl.conf.new
+    fi
+    mkdir -p /etc/letsencrypt/renewal-hooks/deploy
+    printf '#!/bin/sh\nsystemctl reload nginx\n' > /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
+    chmod +x /etc/letsencrypt/renewal-hooks/deploy/reload-nginx
+  fi
+fi
+# nginx перечитывает cors-файл из репозитория
+nginx -t >/dev/null 2>&1 && systemctl reload nginx || true
 logger -t katurkina-apply "настройки сервера применены"
