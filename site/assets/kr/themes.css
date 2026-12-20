@@ -106,3 +106,5 @@ body #kc-prefs #kr-cookie,#kc-prefs .kc-options{position:static!important;margin
 @media(min-width:981px) and (max-width:1220px){body .kc-top{gap:12px;width:94%}body .kc-brand img{width:185px}}
 @media(max-width:850px){#kc-prefs{flex-direction:column;align-items:center;gap:6px}#kc-prefs .kc-options{padding:5px}body #kc-prefs #kr-cookie{width:100%;font-size:13px!important}}
 @media(max-width:510px){body .kc-top{gap:6px;width:94%}body .kc-brand img{width:40vw}body .kc-top .kc-mode{width:33px;height:33px}body .kc-top .kc-social{gap:4px}}
+
+#allrecords .kc-studio [data-original$="woman_card.jpg"]{ -webkit-mask-size:100% 100%;mask-size:100% 100% }

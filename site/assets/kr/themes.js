@@ -54,7 +54,7 @@
     window.addEventListener('storage',e=>{if(e.key==='kc-theme')render(e.newValue==='light'?'light':'dark')});
   }
   // Limit the mask to the connected neutral studio backdrop in these catalog photos.
-  function studio(node){
+  function neutralBackdrop(node){
     const photo=new Image();
     photo.onload=()=>{
       const c=document.createElement('canvas'),w=c.width=Math.min(1000,photo.width),h=c.height=Math.round(w*photo.height/photo.width);
@@ -80,11 +80,27 @@
       }
       if(end<w*h*.18||end>w*h*.95)return;
       for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=0;
+      // Remove the reflected studio floor below the seated subject.
+      if(node.dataset.original.endsWith('boy_sit_ca.jpg')){
+        for(let y=Math.floor(h*.93);y<h;y++)for(let x=0;x<w;x++){
+          const px=x/w*352,py=y/h*245;
+          if((px<186||px>205)&&px>165 || px<122) d[4*(y*w+x)+3]*=Math.max(0,Math.min(1,(235-py)/6));
+        }
+      }
       ctx.putImageData(frame,0,0);
       node.style.setProperty('--silhouette','url("'+c.toDataURL()+'")');
       node.parentElement.classList.add('kc-studio');
     };
     photo.src=node.dataset.original;
+  }
+  // Match each studio photo to its own outline at the catalog's fixed aspect ratio.
+  function studio(node){
+    if(!node.dataset.original.endsWith('woman_card.jpg'))return neutralBackdrop(node);
+    const box='449 305 352 245';
+    const path='M537 360 Q533 331 550 328 Q560 323 570 335 L575 342 L575 353 L572 360 L570 373 L587 378 Q593 380 598 408 L605 423 L632 448 L646 452 L646 456 L651 462 L655 474 L640 471 L628 458 L603 443 Q595 442 590 431 L581 401 L581 420 L594 452 L601 464 L601 478 L709 478 Q714 478 731 498 L730 511 Q736 519 725 525 L722 530 L712 530 L708 525 L614 525 L611 530 L599 530 L596 524 L595 509 Q593 531 577 529 Q562 531 563 502 L565 481 L559 484 L558 509 L553 512 L544 511 L548 493 Q515 501 520 475 L531 453 L520 446 Q513 426 517 393 Q518 383 531 381 L540 377 Z';
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" preserveAspectRatio="none"><path d="'+path+'"/></svg>';
+    node.style.setProperty('--silhouette','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")');
+    node.parentElement.classList.add('kc-studio');
   }
   window.addEventListener('DOMContentLoaded',()=>{
     preferences();
