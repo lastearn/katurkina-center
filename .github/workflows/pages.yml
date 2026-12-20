@@ -19,6 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Скрыть тестовую копию от поисковиков
+        run: |
+          for f in site/*.html; do sed -i 's#<head>#<head><meta name="robots" content="noindex, nofollow">#' "$f"; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
