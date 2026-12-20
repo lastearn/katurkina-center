@@ -167,6 +167,91 @@
       record.classList.add('kc-compact');
     }
   }
+  // Use the existing copy, images and link targets. Only replace known layouts.
+  function flowPanels(){
+    const groups={
+      intro:[609733220,661802931,655415226],
+      offer:[707452068,655415233],
+      spec:[615613075],
+      story:[615598884,665063651,615754095,693725173,615779314,693251481,618628843,696358085],
+      audience:[527880530,527890675,527891990,527892656],
+      person:[808666885,528340190,523366330,704450081,910639918,528340226,544011730,809656484,808582184,809636848,553631451],
+      promo:[695379754]
+    };
+    const byTop=(a,b)=>a.dataset.fieldTopValue-b.dataset.fieldTopValue;
+    const atom=n=>one('.tn-atom',n);
+    for(const [kind,ids] of Object.entries(groups))for(const id of ids){
+      const r=one('#rec'+id);
+      if(!r || r.classList.contains('kc-flow'))continue;
+      const nodes=all('.tn-elem',r);
+      const get=type=>nodes.filter(n=>n.dataset.elemType===type).sort(byTop);
+      const words=get('text').filter(t=>atom(t)?.textContent.trim());
+      const media=one('[data-original]',r);
+      if(!words.length || (!media && id!==696358085))continue;
+      const box=document.createElement('div');
+      box.className='kc-panel kc-'+kind;
+      const body=el('div','kc-copy',box);
+      const addText=(t,root=body,cls='')=>{
+        const src=atom(t);
+        const dest=el(/^H[1-6]$/.test(src.tagName)?src.tagName:'div','kc-line '+cls,root);
+        dest.innerHTML=src.innerHTML;
+        all('[style]',dest).forEach(n=>{
+          for(const k of ['background','background-color','color','font-size','line-height','font-family','letter-spacing'])n.style.removeProperty(k);
+        });
+        while(dest.lastElementChild?.matches('br') && !dest.lastElementChild.nextSibling?.textContent.trim())dest.lastElementChild.remove();
+      };
+      if(media){
+        const picture=el('div','kc-picture',box);
+        const img=el('img','',picture);
+        img.alt=media.getAttribute('aria-label')||media.alt||'';
+        img.loading=['intro','person'].includes(kind)?'eager':'lazy';
+        img.src=media.dataset.original;
+        if(/\.png$/i.test(img.src)||kind==='spec'||kind==='offer')picture.classList.add('kc-cutout');
+      }else box.classList.add('kc-no-image');
+      if(kind==='spec'){
+        const columns=[words.filter(t=>+t.dataset.fieldLeftValue<600),words.filter(t=>+t.dataset.fieldLeftValue>=600)];
+        const manual=columns[0].pop();
+        if(columns.some(c=>c.length!==8)||!one('a',manual))continue;
+        columns.forEach(col=>col.forEach((t,i)=>{
+          if(i%2)return;
+          const pair=el('div','kc-pair',body);
+          addText(t,pair);addText(col[i+1],pair);
+        }));
+        addText(manual,box,'kc-manual');
+      }else{
+        words.forEach((t,i)=>{
+          let cls='';
+          if(!i && (['intro','audience','promo','offer'].includes(kind)||atom(t).matches('h1,h2')||[665063651,618628843,693251481].includes(id)))cls='kc-lead';
+          if(kind==='person')cls='kc-quote';
+          if(kind==='offer' && atom(t).textContent.includes('₽') && !atom(t).textContent.includes('залог'))cls='kc-amount';
+          addText(t,body,cls);
+        });
+      }
+      const buttons=get('button');
+      if(buttons.length){
+        const row=el('div','kc-links',body);
+        buttons.forEach(n=>{
+          const link=atom(n);
+          const btn=el('a','kc-link',row,link.textContent.trim());
+          btn.setAttribute('href',link.getAttribute('href'));
+          if(link.target)btn.target=link.target;
+          if(link.getAttribute('href')?.startsWith('#popup:')){
+            btn.onclick=e=>{e.preventDefault();e.stopPropagation();link.click()};
+          }
+        });
+        if(kind==='story'&&buttons.length>1)body.prepend(row);
+      }
+      if(kind==='story' && media)body.prepend(one('.kc-picture',box));
+      r.append(box);r.classList.add('kc-flow');
+    }
+    const audience=all('.kc-audience');
+    if(audience.length===4){
+      const grid=document.createElement('div');
+      grid.className='kc-audiences';
+      audience[0].parentNode.before(grid);
+      grid.append(...audience);
+    }
+  }
   function init(){
     compactPrices();
     if(one('.kc-head') && (!one('#rec478050473') || one('.kc-hero')))return;
@@ -179,6 +264,7 @@
     if(original && one('#rec2453617591'))hero(original);
     const footer=one('#t-footer');
     if(footer)lights(footer);
+    flowPanels();
     const observer=new IntersectionObserver(entries=>entries.forEach(({target:t,isIntersecting})=>{
       if(!isIntersecting)return;
       observer.unobserve(t);
