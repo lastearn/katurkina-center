@@ -304,3 +304,48 @@ body.kc-ready #allrecords{padding-top:0!important}
 #allrecords .kc-story .kc-links{clear:both}
 #allrecords .kc-story .kc-links:has(+.kc-lead){clear:none}
 @media(min-width:961px){#allrecords .t744 .js-product-single>.t-col{min-width:0}}
+
+/* Solid surfaces inside the callback, price and product components */
+#allrecords .t712 .t712__bg,#allrecords .t1069 .t1069__content{background:#162f45!important;border:1px solid #375670!important;border-radius:20px!important}
+#allrecords .t1069 .t1069__content{height:auto!important;padding:22px!important}
+#allrecords .t1069 .t1069__price{font-size:23px!important;color:var(--sky)!important}
+#allrecords .t712__formwrapper{padding:24px!important}
+#allrecords .t712 .t712__title-second{font-size:21px!important;line-height:1.35!important}
+#allrecords .t712 .t712__title{font-size:clamp(26px,3vw,42px)!important}
+#allrecords :is(.t712,.t702) :is(.t-form__bottom-text,.t-form__bottom-text div,.kr-consent,.kr-consent span,.t-input-title,.t-checkbox__label){color:#c6d9e8!important}
+#allrecords :is(.t-input-group,.t-form__inputsbox) :is(input:not([type=checkbox]),textarea){background:#0d2438!important;border:1px solid #476781!important;border-radius:14px!important;color:var(--paper)!important}
+#allrecords .t-form__submit .t-submit{min-height:44px!important;height:auto!important;line-height:1.3!important;white-space:normal!important;width:100%!important;padding:13px 15px!important}
+#allrecords .t-submit .t-btnflex__text{white-space:normal!important}
+#allrecords .t-popup :is(.t-popup__close,.t-popup__container-static,.t-popup__container,.t-slds__container){background:#132a3e!important}
+
+#allrecords .t-rec[data-record-type="712"] .t712.t-container{position:relative!important;inset:auto!important;transform:none!important;height:auto!important;margin:auto!important}
+#allrecords .t-rec[data-record-type="712"] .t-cover__wrapper{display:block!important;box-sizing:border-box;width:100%;padding:28px 0!important}
+#allrecords .t-rec[data-record-type="712"] .t712__wrapper{display:flow-root!important;height:auto!important;min-height:0!important}
+#allrecords .t712__form-bottom-text{font-size:12px!important;margin-top:12px!important}
+#allrecords .t712__formwrapper .t-input-group{margin-bottom:13px!important}
+#allrecords .t712__right-content{margin:0!important}
+#allrecords .t-popup .t-popup__close-icon g,#allrecords .t-popup .t-popup__close-icon rect{fill:#e2f5ff!important}
+#allrecords .t778 .t-popup .t-popup__container-static{width:min(94%,1030px)!important;box-sizing:border-box;padding:22px!important;border-radius:22px!important;border:1px solid #335571!important;margin:65px auto 28px!important}
+#allrecords .t778 .t-popup .t778__product-full .t778__container{grid-template-columns:repeat(2,minmax(0,1fr))!important;width:100%!important;gap:24px!important}
+#allrecords .t-popup .t778__container>.t-col{width:100%!important;min-width:0!important;padding:0!important;margin:0!important;box-sizing:border-box;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+#allrecords .t-popup .t778__container>.t778__col_right{padding:8px 0!important}
+#allrecords .t-rec:has(>.t121){padding:12px 0!important}
+#allrecords .t121__wrap-video{border-radius:18px;overflow:hidden;border:1px solid #375670}
+#allrecords .t225__descr{margin-top:10px!important}
+#allrecords .t225__descr>div{font-size:17px!important}
+#allrecords .t-rec:has(>.t225){padding:29px 0 10px!important}
+#allrecords .t-rec:has(>.t225 h1){padding-top:48px!important}
+#allrecords .t-rec:has(>.t004){padding:0 0 10px!important}
+#allrecords .t744__textwrapper{height:auto!important;min-height:0!important}
+#allrecords .t744__textwrapper .t744__btn-wrapper{padding:0!important}
+#allrecords .t744 .t744__descr{padding-bottom:0!important}
+#allrecords .kc-intro .kc-cutout{min-height:220px;display:grid;align-items:center}
+@media(max-width:760px){
+ #allrecords .t778 .t-popup .t778__product-full .t778__container{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ #allrecords .t778 .t-popup .t-popup__container-static{padding:14px!important}
+ #allrecords .t712 .t712__formwrapper{padding:18px!important}
+ #allrecords .t712 .t712__right-content{padding:16px 0!important}
+ #allrecords .t712 .t712__title{font-size:24px!important}
+ #allrecords .t712 .t712__form-text{margin-bottom:14px!important}
+ #allrecords .t-rec[data-record-type="712"] .t712__wrapper>.t-col{box-sizing:border-box!important;width:100%!important;padding:0 15px!important;margin:0!important}
+}
