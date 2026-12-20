@@ -2,6 +2,9 @@
 # Ставится в /usr/local/bin/katurkina-update, запускается таймером раз в минуту.
 # Подтягивает сайт из GitHub и применяет настройки сервера, если что-то изменилось.
 set -e
+# каталог принадлежит www-data, а запускаем от root — разрешаем git работать с ним
+git config --global --get-all safe.directory 2>/dev/null | grep -qx /var/www/katurkina-center \
+  || git config --global --add safe.directory /var/www/katurkina-center
 cd /var/www/katurkina-center
 git fetch -q --depth 1 origin main
 NEW=$(git rev-parse origin/main)
