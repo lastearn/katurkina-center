@@ -28,3 +28,146 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
 })();
+
+/* Формы «Обратная связь»: заявки уходят в наш Telegram-бот через сервер (/api/lead),
+   а не в Тильду. Добавляем необязательное поле «Telegram». */
+(function () {
+  var PHONE = '+7 919 960-55-99';
+
+  function addTelegramField(form) {
+    if (form.querySelector('[name="Telegram"]')) return;
+    var name = form.querySelector('.t-input-group_nm');
+    var phone = form.querySelector('.t-input-group_ph');
+    var ref = phone || name;
+    if (!name || !ref) return;
+    var g = name.cloneNode(true);
+    g.removeAttribute('data-input-lid');
+    g.setAttribute('data-field-name', 'Telegram');
+    g.className = g.className.replace('t-input-group_nm', 't-input-group_tg');
+    var i = g.querySelector('input');
+    i.name = 'Telegram';
+    i.id = '';
+    i.value = '';
+    i.placeholder = 'Ваш Telegram, например @username (необязательно)';
+    i.removeAttribute('data-tilda-req');
+    i.removeAttribute('data-tilda-rule');
+    i.removeAttribute('aria-required');
+    i.removeAttribute('aria-describedby');
+    i.setAttribute('autocomplete', 'off');
+    i.classList.remove('js-tilda-rule');
+    var err = g.querySelector('.t-input-error');
+    if (err) err.remove();
+    ref.parentNode.insertBefore(g, ref.nextSibling);
+    // ловушка для спам-ботов: человек это поле не видит
+    var hp = document.createElement('input');
+    hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off';
+    hp.setAttribute('aria-hidden', 'true');
+    hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+    form.appendChild(hp);
+  }
+
+  function val(form, n) {
+    var e = form.querySelector('[name="' + n + '"]');
+    return e ? (e.value || '').trim() : '';
+  }
+
+  function phoneValue(form) {
+    var v = val(form, 'Phone');
+    var parts = form.querySelectorAll('[name="tildaspec-phone-part[]"]');
+    if (parts.length) {
+      var p = Array.prototype.map.call(parts, function (e) { return e.value; }).join('');
+      if (p.replace(/\D/g, '').length > v.replace(/\D/g, '').length) v = p;
+    }
+    var code = form.querySelector('.t-input-phonemask__select-code');
+    if (code && v && v.charAt(0) !== '+') v = code.textContent.trim() + ' ' + v;
+    return v;
+  }
+
+  function showError(form, text) {
+    var box = form.querySelector('.kr-form-msg');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'kr-form-msg';
+      box.style.cssText = 'margin:10px 0;font:14px/1.4 Montserrat,Arial,sans-serif;color:#d9534f';
+      var submit = form.querySelector('.t-form__submit') || form.lastChild;
+      submit.parentNode.insertBefore(box, submit);
+    }
+    box.textContent = text;
+  }
+
+  function success(form) {
+    var inputs = form.querySelector('.t-form__inputsbox');
+    var ok = form.querySelector('.js-successbox');
+    if (inputs) inputs.style.display = 'none';
+    if (ok) {
+      ok.textContent = 'Спасибо! Заявка отправлена, мы скоро свяжемся с вами.';
+      ok.style.display = 'block';
+    }
+    form.reset && form.reset();
+  }
+
+  function submit(form) {
+    var data = {
+      name: val(form, 'Name'),
+      phone: phoneValue(form),
+      telegram: val(form, 'Telegram'),
+      message: val(form, 'Textarea'),
+      website: val(form, 'website'),
+      page: location.pathname,
+      form: form.id || '',
+      extra: {}
+    };
+    Array.prototype.forEach.call(form.querySelectorAll('input[name],textarea[name],select[name]'), function (e) {
+      if (/^(Name|Phone|Telegram|Textarea|website|formservices\[\]|tildaspec-.*|tildadelivery-.*|form-spec-.*)$/.test(e.name) || e.type === 'hidden') return;
+      if (e.type === 'checkbox' && !e.checked) return;
+      if (e.value) data.extra[e.name] = e.value;
+    });
+    var consent = form.querySelector('.kr-consent input[type="checkbox"]');
+    if (consent && !consent.checked) {
+      var lab = consent.closest('.kr-consent');
+      if (lab) lab.classList.add('kr-consent_err');
+      return showError(form, 'Отметьте согласие на обработку персональных данных');
+    }
+    if (!data.name) return showError(form, 'Укажите, пожалуйста, имя');
+    if (data.phone.replace(/\D/g, '').length < 10) return showError(form, 'Укажите, пожалуйста, номер телефона полностью');
+    var btn = form.querySelector('.t-submit');
+    if (btn) { btn.disabled = true; btn.style.opacity = '.6'; }
+    showError(form, '');
+    fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: false }; }).then(function (j) {
+        if (r.ok && j.ok) return success(form);
+        showError(form, j.error || ('Не удалось отправить заявку. Позвоните нам: ' + PHONE));
+      });
+    }).catch(function () {
+      showError(form, 'Не удалось отправить заявку. Позвоните нам: ' + PHONE);
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
+    });
+  }
+
+  // Перехватываем отправку раньше скриптов Тильды
+  function intercept(e) {
+    var form = e.target.closest ? e.target.closest('form.t-form') : null;
+    if (!form) return;
+    if (e.type === 'click' && !e.target.closest('.t-submit')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.type === 'click' || e.type === 'submit') {
+      if (form._krBusy && Date.now() - form._krBusy < 800) return;
+      form._krBusy = Date.now();
+      submit(form);
+    }
+  }
+  window.addEventListener('click', intercept, true);
+  window.addEventListener('submit', intercept, true);
+
+  function init() {
+    Array.prototype.forEach.call(document.querySelectorAll('form.t-form'), addTelegramField);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

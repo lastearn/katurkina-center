@@ -1,0 +1,13 @@
+[Unit]
+Description=Приём заявок с сайта katurkina.center → Telegram
+After=network-online.target
+Wants=network-online.target
+[Service]
+EnvironmentFile=-/etc/katurkina/bot.env
+ExecStart=/usr/bin/python3 /var/www/katurkina-center/tools/server/lead_server.py
+Restart=always
+RestartSec=5
+DynamicUser=no
+User=root
+[Install]
+WantedBy=multi-user.target

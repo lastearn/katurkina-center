@@ -25,18 +25,8 @@ chown -R www-data:www-data "$DIR"
 git config --global --add safe.directory "$DIR"
 
 # --- автообновление из GitHub раз в минуту ---
-cat > /usr/local/bin/katurkina-update <<'EOF'
-#!/usr/bin/env bash
-set -e
-cd /var/www/katurkina-center
-git fetch -q --depth 1 origin main
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
-  git reset -q --hard origin/main
-  chown -R www-data:www-data /var/www/katurkina-center
-  logger -t katurkina-update "обновлено до $(git rev-parse --short HEAD)"
-fi
-EOF
-chmod +x /usr/local/bin/katurkina-update
+install -m 755 "$DIR/tools/server/updater.sh" /usr/local/bin/katurkina-update
+
 
 cat > /etc/systemd/system/katurkina-update.service <<'EOF'
 [Unit]
@@ -58,44 +48,11 @@ EOF
 systemctl daemon-reload
 systemctl enable --now katurkina-update.timer
 
-# --- nginx ---
-cat > /etc/nginx/sites-available/katurkina-center <<'EOF'
-server {
-    listen 80 default_server;
-    listen [::]:80 default_server;
-    server_name katurkina.center www.katurkina.center _;
-
-    root /var/www/katurkina-center/site;
-    index index.html;
-    charset utf-8;
-
-    # служебные файлы репозитория не отдаём
-    location ~ /\.(?!well-known) { deny all; }
-
-    # /prices → prices.html, как было на Тильде
-    location / {
-        try_files $uri $uri.html $uri/ =404;
-    }
-    # старые адреса вида /index.html и /prices.html → без .html
-    location ~ ^/(.+)\.html$ {
-        try_files $uri =404;
-    }
-
-    location /assets/ {
-        expires 30d;
-        add_header Cache-Control "public";
-        access_log off;
-    }
-
-    gzip on;
-    gzip_comp_level 5;
-    gzip_types text/css application/javascript application/json image/svg+xml text/plain;
-}
-EOF
-ln -sf /etc/nginx/sites-available/katurkina-center /etc/nginx/sites-enabled/katurkina-center
+# --- nginx, сервис заявок и прочие настройки ---
 rm -f /etc/nginx/sites-enabled/default
-nginx -t
-systemctl reload nginx
+ln -sf /etc/nginx/sites-available/katurkina-center /etc/nginx/sites-enabled/katurkina-center
+bash "$DIR/tools/server/apply.sh"
+mkdir -p /var/lib/katurkina && git -C "$DIR" rev-parse HEAD > /var/lib/katurkina/applied
 
 # --- файрвол ---
 ufw allow OpenSSH
