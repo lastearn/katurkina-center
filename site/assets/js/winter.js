@@ -89,6 +89,7 @@
     });
     matchMedia('(max-width: 980px)').addEventListener('change',close);
     lights(head);
+    old.classList.add('kc-legacy');
     document.body.prepend(head);
     document.body.classList.add('kc-ready');
   }
@@ -140,10 +141,38 @@
     original.before(section);
     document.body.classList.add('kc-home');
   }
+  function compactPrices(){
+    const page=one('#allrecords[data-tilda-page-id="57369143"]');
+    if(!page)return;
+    const left=n=>Number(n.dataset.fieldLeftValue);
+    const top=n=>Number(n.dataset.fieldTopValue);
+    for(const id of ['818428771','820666648','821080609','852978452','821572160','910821160','1271718661','2016341441','821608592']){
+      const record=one('#rec'+id,page);
+      if(!record)continue;
+      const shapes=all('[data-elem-type="shape"]',record).sort((a,b)=>left(a)-left(b));
+      const texts=all('[data-elem-type="text"]',record).filter(n=>n.textContent.trim()).sort((a,b)=>top(a)-top(b));
+      // Preserve the original left-to-right columns and vertical reading order.
+      const columns=shapes.map((shape,i)=>texts.filter(t=>left(t)>=left(shape)&&(!shapes[i+1]||left(t)<left(shapes[i+1]))));
+      if(!columns.length || columns.some(c=>c.length<2)||columns.flat().length!==texts.length)continue;
+      const grid=document.createElement('div');
+      grid.className='kc-rates';
+      columns.forEach(items=>{
+        const card=el('article','kc-rate',grid);
+        items.forEach((item,i)=>{
+          const line=el(i?'div':'h3',i&&item.textContent.includes('₽')?'kc-cost':'',card);
+          line.innerHTML=one('.tn-atom',item).innerHTML;
+        });
+      });
+      record.append(grid);
+      record.classList.add('kc-compact');
+    }
+  }
   function init(){
-    if(one('.kc-head'))return;
-    const old=one('#rec520754258');
-    if(old && one('.t967__desktoplist',old))header(old);
+    compactPrices();
+    if(one('.kc-head') && (!one('#rec478050473') || one('.kc-hero')))return;
+    if(one('.kc-head'))one('.kc-head').remove();
+    const old=one('[data-record-type="967"]');
+    if(old && one('.t967__desktoplist',old) && one('.t967__button .t-btnflex__text',old) && one('.t967__additional-descr div',old) && one('a[href^="tel"]',old))header(old);
     const original=one('#rec478050473');
     if(original && one('#rec2453617591'))hero(original);
     const footer=one('#t-footer');
