@@ -1,0 +1,59 @@
+(() => {
+  // Compute an alpha mask only. The original, full-resolution JPEG supplies all visible pixels.
+  function frame(img,box){
+    const c=document.createElement('canvas'), w=c.width=960,h=c.height=Math.round(w*img.height/img.width);
+    const ctx=c.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(img,0,0,w,h);
+    const mask=ctx.getImageData(0,0,w,h), d=mask.data;
+    const start=Math.round(h*.13),end=Math.floor(h*.762);
+    const left=Math.round(w*.105),right=w-left;
+    const ref=4*(Math.floor(h*.38)*w+Math.floor(w*.16));
+    const r=d[ref],g=d[ref+1],b=d[ref+2];
+    if(r>215||g<110||Math.abs(g-b)>32) return;
+    const diff=i=>Math.max(Math.abs(d[i]-r),Math.abs(d[i+1]-g),Math.abs(d[i+2]-b));
+    let top=end;
+    for(let y=0;y<h;y++){
+      let a=left,z=right;
+      if(y>=start&&y<end){
+        // Only trace inward from the backdrop. Never key out eyes, skin or clothing inside the outline.
+        const edge=(x,step)=>{
+          const i=4*(y*w+x);
+          return diff(i)>19 && diff(i+4*step)>18 && diff(i+8*step)>16;
+        };
+        while(a<z&&!edge(a,1))a++;
+        while(z>a&&!edge(z,-1))z--;
+        if(z-a>10)top=Math.min(top,y);
+      }else a=z;
+      for(let x=0;x<w;x++){
+        const i=4*(y*w+x);
+        const inside=Math.min(x-a,z-x);
+        d[i]=d[i+1]=d[i+2]=0;
+        d[i+3]=inside<0?0:inside===0?70:inside===1?185:255;
+      }
+    }
+    if(top>end-h*.32)return;
+    ctx.putImageData(mask,0,0);
+    // Keep the bottom logo outside the photo and allow 9% headroom.
+    const vh=(end-top)/.91, offset=end-vh;
+    box.style.setProperty('--portrait-size',(100*w/vh/1.5)+'% '+(100*h/vh)+'%');
+    box.style.setProperty('--portrait-y',(100*offset/(h-vh))+'%');
+    box.style.setProperty('--portrait-mask','url("'+c.toDataURL()+'")');
+    box.style.setProperty('--portrait-image','url("'+img.src+'")');
+    return true;
+  }
+  const lazy=new IntersectionObserver(items=>{
+    for(const {target:node,isIntersecting} of items){
+      if(!isIntersecting)continue;
+      lazy.unobserve(node);
+      const box=node.parentElement,img=new Image();
+      const fallback=()=>box.classList.remove('kc-portrait');
+      img.onerror=fallback;
+      img.onload=()=>{try{if(!frame(img,box))fallback()}catch{fallback()}};
+      img.src=node.dataset.original;
+    }
+  },{rootMargin:'500px'});
+  document.querySelectorAll('.t776__imgwrapper .t776__bgimg[data-original]').forEach(node=>{
+    node.parentElement.classList.add('kc-portrait');
+    lazy.observe(node);
+  });
+})();
