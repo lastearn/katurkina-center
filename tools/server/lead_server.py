@@ -7,6 +7,7 @@
 - Подключение к боту: первый, кто напишет боту /start, становится получателем заявок.
   Добавить ещё людей: в файле /etc/katurkina/bot.env задать BIND_CODE=секретное_слово,
   тогда человек пишет боту «/start секретное_слово».
+  Или EXTRA_ADMINS=ID1,ID2 в том же файле (Telegram ID; человек должен один раз нажать /start в боте).
 - Токен бота: /etc/katurkina/bot.env → BOT_TOKEN=123:ABC (в репозиторий не попадает).
 Только стандартная библиотека Python.
 """
@@ -34,12 +35,25 @@ def tg(method, params, timeout=20):
         return json.loads(r.read().decode())
 
 
+def extra_admins():
+    """Получатели из /etc/katurkina/bot.env: EXTRA_ADMINS=123,456 (Telegram ID через запятую)."""
+    out = []
+    for x in os.environ.get('EXTRA_ADMINS', '').replace(' ', '').split(','):
+        if x.lstrip('-').isdigit():
+            out.append(int(x))
+    return out
+
+
 def load_admins():
     try:
         with open(ADMINS) as f:
-            return json.load(f)
+            a = json.load(f)
     except Exception:
-        return []
+        a = []
+    for x in extra_admins():
+        if x not in a:
+            a.append(x)
+    return a
 
 
 def save_admins(a):
@@ -90,17 +104,23 @@ def send_pending():
             return
         changed = False
         for d in rows:
-            if d.get('sent'):
-                continue
-            ok = True
+            if d.get('sent') and 'sent_to' not in d:
+                continue  # старые заявки до учёта по получателям
+            if d.get('sent') and time.time() - d.get('ts', 0) > 86400:
+                continue  # досылаем опоздавшим получателям только заявки за последние сутки
+            # каждому получателю — один раз; кто ещё не нажал /start в боте, получит позже
+            sent_to = d.setdefault('sent_to', [])
             for chat in admins:
+                if chat in sent_to:
+                    continue
                 try:
                     tg('sendMessage', {'chat_id': chat, 'text': lead_text(d), 'parse_mode': 'HTML',
                                        'disable_web_page_preview': 'true'})
+                    sent_to.append(chat)
+                    changed = True
                 except Exception as e:
-                    ok = False
-                    log.warning('telegram send failed: %s', e)
-            if ok:
+                    log.warning('telegram send to %s failed: %s', chat, e)
+            if sent_to and not d.get('sent'):
                 d['sent'] = True
                 changed = True
         if changed:
