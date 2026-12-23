@@ -33,9 +33,9 @@
    а не в Тильду. Добавляем необязательное поле «Telegram». */
 (function () {
   var PHONE = '+7 919 960-55-99';
-  // На тестовой копии (GitHub Pages) своего сервера нет — отправляем на сервер Beget по HTTPS
+  // На тестовой копии (GitHub Pages) своего сервера нет — отправляем на основной сайт по HTTPS
   var API = /github\.io$/.test(location.hostname)
-    ? 'https://31-128-36-110.sslip.io/api/lead'
+    ? 'https://katurkina.center/api/lead'
     : '/api/lead';
 
   function addTelegramField(form) {
