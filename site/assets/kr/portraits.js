@@ -65,7 +65,7 @@
       }
       const edge=Math.min(x-L[y],R[y]-x);
       const delta=diff(i);
-      const key=(edge<22||k||y<top+12)?Math.max(0,Math.min(1,(delta-23)/36)):1;
+      const key=y<h*.60&&(edge<4||k||y<top+8)?Math.max(0,Math.min(1,(delta-17)/24)):1;
       d[i+3]=Math.round(alpha[n]*key*Math.max(0,1-k*.15));
     }
     for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=0;
