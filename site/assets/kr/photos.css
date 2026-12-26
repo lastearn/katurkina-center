@@ -1,0 +1,12 @@
+/* Вырезанные фото в карточках каталога (t778): фон и кольца как у остальных фото сайта (.kc-cutout) */
+#allrecords .t778__imgwrapper.kr-cut{
+ overflow:hidden;
+ background:radial-gradient(circle at center,transparent 47%,var(--tone-b0e6ff24,#b0e6ff24) 47.2%,transparent 47.6%,transparent 61%,var(--tone-b0e6ff24,#b0e6ff24) 61.2%,transparent 61.6%),radial-gradient(ellipse at 60% 48%,var(--tone-426b83,#426b83),var(--tone-244960,#244960) 58%,var(--tone-18364e,#18364e))!important;
+}
+#allrecords .kr-cut .t778__bgimg{
+ inset:7% 7% 5%!important;
+ background-size:contain!important;background-position:center bottom!important;
+ filter:drop-shadow(0 10px 10px #07192845);
+ -webkit-mask:none!important;mask:none!important;
+}
+#allrecords .kr-cut .t778__bgimg{box-shadow:none!important;border-radius:0!important}
