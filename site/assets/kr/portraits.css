@@ -1,15 +1,15 @@
 /* Specialist cards only. Light mode keeps the original unmodified artwork. */
 html:not([data-theme=light]) #allrecords .t776__imgwrapper.kc-portrait {
- overflow:hidden;
- background:radial-gradient(circle at center,transparent 47%,#98b9c744 47.2%,transparent 47.6%,transparent 61%,#98b9c733 61.2%,transparent 61.6%),radial-gradient(ellipse at 60% 48%,#426b83,#244960 58%,#18364e)!important;
- box-shadow:inset 0 0 0 1px #98b9c744;
+ position:relative;overflow:hidden;padding-bottom:66.6666667%!important;
+ background:radial-gradient(circle at center,transparent 47%,var(--tone-b0e6ff24,#ffffff24) 47.2%,transparent 47.6%,transparent 61%,#ffffff18 61.2%,transparent 61.6%),radial-gradient(ellipse at 60% 48%,var(--tone-426b83,#696866),var(--tone-244960,#414140) 58%,var(--tone-18364e,#303030))!important;
+ box-shadow:inset 0 0 0 1px var(--tone-b0e6ff24,#ffffff24);
 }
 html:not([data-theme=light]) #allrecords .kc-portrait .t776__bgimg{
  opacity:0!important;
 }
 html:not([data-theme=light]) #allrecords .kc-portrait::before{
  content:"";position:absolute;inset:0;pointer-events:none;
- background:var(--portrait-image,none) center var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
- -webkit-mask:var(--portrait-mask,none) center var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
- mask:var(--portrait-mask,none) center var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
+ background:var(--portrait-image,none) var(--portrait-x,50%) var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
+ -webkit-mask:var(--portrait-mask,none) var(--portrait-x,50%) var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
+ mask:var(--portrait-mask,none) var(--portrait-x,50%) var(--portrait-y,50%) / var(--portrait-size,cover) no-repeat;
 }

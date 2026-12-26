@@ -169,7 +169,7 @@ html[data-theme=light] .kc-wire{opacity:.9}
  filter:none
 }
 #allrecords .kc-studio{
- background:radial-gradient(circle at center,transparent 47%,#98b9c744 47.2%,transparent 47.6%,transparent 61%,#98b9c733 61.2%,transparent 61.6%),radial-gradient(ellipse at 60% 48%,var(--tone-426b83,#426b83),var(--tone-244960,#244960) 58%,var(--tone-18364e,#18364e))!important
+ background:radial-gradient(circle at center,transparent 47%,var(--tone-b0e6ff24,#ffffff24) 47.2%,transparent 47.6%,transparent 61%,var(--tone-bdefff22,#ffffff18) 61.2%,transparent 61.6%),radial-gradient(ellipse at 60% 48%,var(--tone-426b83,#426b83),var(--tone-244960,#244960) 58%,var(--tone-18364e,#18364e))!important
 }
 #allrecords .kc-studio .t778__bgimg{mask:var(--silhouette) center/cover no-repeat;-webkit-mask:var(--silhouette) center/cover no-repeat;background-size:cover!important;background-position:center!important}
 body .kc-top .kc-mode,#kc-prefs button.kc-option{

@@ -5,6 +5,7 @@
     const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(img,0,0,w,h);
     const mask=ctx.getImageData(0,0,w,h), d=mask.data;
+
     const start=Math.round(h*.13),end=Math.floor(h*.762);
     const left=Math.round(w*.105),right=w-left;
     const ref=4*(Math.floor(h*.38)*w+Math.floor(w*.16));
@@ -45,14 +46,36 @@
         let inside=Math.min(x-a,z-x);
         if(!visible || (fineHair && y<h*.67 && inside<48 && diff(i)<27))inside=-1;
         if(pink && y<h*.45 && inside<10 && Math.min(d[i],d[i+1],d[i+2])>200)inside=-1;
-        d[i]=d[i+1]=d[i+2]=0;
+
         d[i+3]=inside<0?0:inside===0?70:inside===1?185:255;
       }
     }
     if(top>end-h*.32)return;
+    // Feather the outside contour in both axes without keying interior features.
+    const alpha=new Uint8Array(w*h);
+    for(let i=0;i<alpha.length;i++)alpha[i]=d[4*i+3];
+    const strides=[1,-1,-w,w];
+    for(let y=top;y<end;y++)for(let x=L[y];x<=R[y];x++){
+      const n=y*w+x,i=n*4;
+      if(!alpha[n])continue;
+      let k=0;
+      for(const stride of strides){
+        if(stride===w&&y>=end-4)continue;
+        for(let j=1;j<=4;j++)if(!alpha[n+stride*j]){k+=5-j;break}
+      }
+      const edge=Math.min(x-L[y],R[y]-x);
+      const delta=diff(i);
+      const key=(edge<22||k||y<top+12)?Math.max(0,Math.min(1,(delta-23)/36)):1;
+      d[i+3]=Math.round(alpha[n]*key*Math.max(0,1-k*.15));
+    }
+    for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=0;
     ctx.putImageData(mask,0,0);
-    // Keep the bottom logo outside the photo and allow 9% headroom.
-    const vh=(end-top)/.91, offset=end-vh;
+    // Keep the bottom logo outside the photo and allow 9.5% headroom.
+    const vh=(end-top-1)/.905, offset=end-1-vh;
+    const centers=[];
+    for(let y=top+Math.round(.19*vh);y<top+.32*vh;y++)centers.push((L[y]+R[y])/2);
+    const mid=centers.sort((a,b)=>a-b)[Math.floor(centers.length/2)];
+    box.style.setProperty('--portrait-x',(100*(mid-.75*vh)/(w-1.5*vh))+'%');
     box.style.setProperty('--portrait-size',(100*w/vh/1.5)+'% '+(100*h/vh)+'%');
     box.style.setProperty('--portrait-y',(100*offset/(h-vh))+'%');
     box.style.setProperty('--portrait-mask','url("'+c.toDataURL()+'")');
